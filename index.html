@@ -567,49 +567,49 @@
         document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // --- 修正後的截圖功能 (含生日歲數顯示) ---
+    // --- 截圖功能 (解決 LINE 下載問題：改為 Modal 顯示) ---
     function captureScreenshot() {
         const userName = document.getElementById('username').value.trim();
         const finalName = userName ? userName : "探索者";
-        
-        // 抓取已計算好的資料
         const bdayText = document.getElementById('displayBirthday').innerText;
         const ageText = document.getElementById('displayAge').innerText;
-
+    
         const captureElement = document.getElementById('capture-area');
         const inputSection = document.getElementById('inputSection');
         const mainTitle = document.getElementById('mainTitle');
         const mainSubtitle = document.getElementById('mainSubtitle');
         const userNameTitle = document.getElementById('userNameTitle');
-        const summaryBar = document.getElementById('profileSummaryBar'); // 抓取原本的資訊欄
+        const summaryBar = document.getElementById('profileSummaryBar'); 
         const btn = document.getElementById('captureBtn');
-
+        
+        // ★ 新增：獲取 Modal 元素
+        const modal = document.getElementById('imageModal');
+        const resultImg = document.getElementById('resultImage');
+    
         const originalBtnText = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 處理中...';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 產圖中...';
         btn.disabled = true;
-
+    
         // 1. 隱藏不必要的元素
         inputSection.style.display = 'none';
         btn.style.display = 'none';
         mainTitle.style.display = 'none';
         mainSubtitle.style.display = 'none';
-        
-        // ★ 隱藏原本的資訊欄 (避免圖卡重複出現兩次資訊)
         summaryBar.style.display = 'none';
-
-        // 2. 設定專屬標題 (加入生日與歲數)
+    
+        // 2. 設定專屬標題 (加入放大字體)
         userNameTitle.innerHTML = `
-            <div style="font-size: 2.0em; color: #9F7D5C; font-weight: 700;">🌿 ${finalName} 的生命劇本</div>
-            <div style="font-size: 1.5em; margin-top: 15px; color: #78726B; font-weight: normal; letter-spacing: 1px; font-family: 'Noto Serif JP', serif;">
+            <div style="font-size: 2.4em; color: #6A2E28; font-weight: 700;">🌿 ${finalName} 的生命劇本</div>
+            <div style="font-size: 1.5em; margin-top: 15px; color: #78726B; font-weight: 700; letter-spacing: 1px; font-family: 'Noto Serif     JP', serif;">
                 ${bdayText} &nbsp;|&nbsp; ${ageText}
             </div>
         `;
         userNameTitle.style.display = 'block';
-
+    
         // 3. 強制滾動到頂部
         window.scrollTo(0, 0);
-
-        // 4. 延遲執行截圖
+    
+        // 4. 延遲執行
         setTimeout(() => {
             html2canvas(captureElement, { 
                 scale: 2, 
@@ -622,22 +622,19 @@
                 btn.style.display = 'flex';
                 mainTitle.style.display = 'block';
                 mainSubtitle.style.display = 'block';
-                
-                // 恢復資訊欄，隱藏截圖標題
                 summaryBar.style.display = 'flex';
                 userNameTitle.style.display = 'none';
-                
                 btn.innerHTML = originalBtnText;
                 btn.disabled = false;
-
-                // 6. 下載圖片
-                const image = canvas.toDataURL("image/png");
-                const link = document.createElement('a');
-                link.download = `${finalName}的生命劇本.png`;
-                link.href = image;
-                link.click();
+    
+                // ★★★ 關鍵修改：不直接下載，而是顯示在 Modal 中 ★★★
+                const imgData = canvas.toDataURL("image/png");
+                resultImg.src = imgData; // 將圖片放入 img 標籤
+                modal.style.display = "flex"; // 顯示彈窗
+    
             }).catch(err => {
                 alert("截圖發生錯誤：" + err);
+                // 發生錯誤也要恢復介面
                 inputSection.style.display = 'flex';
                 btn.style.display = 'flex';
                 mainTitle.style.display = 'block';
@@ -649,7 +646,20 @@
             });
         }, 500); 
     }
-</script>
+    
+    // ★★★ 新增：關閉 Modal 的功能 ★★★
+    function closeModal() {
+        document.getElementById('imageModal').style.display = "none";
+    }
+    
+    // 點擊 Modal 背景也可以關閉
+    window.onclick = function(event) {
+        const modal = document.getElementById('imageModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+    </script>
 
 <style>
 .mobile-view { display: none; }
@@ -658,7 +668,63 @@
     .mobile-view { display: block; }
     .desktop-view { display: none; }
 }
+
+/* ★★★ 新增：LINE/手機版圖片預覽 Modal 樣式 ★★★ */
+.modal {
+    display: none; /* 預設隱藏 */
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(62, 58, 57, 0.9); /* 深色半透明背景 */
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.modal-content {
+    background-color: transparent;
+    margin: auto;
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    border-radius: 8px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+}
+
+.modal-text {
+    color: #F4F1E8;
+    font-size: 1.1em;
+    margin-bottom: 15px;
+    text-align: center;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.close-btn {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    color: #F4F1E8;
+    font-size: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
 </style>
+
+<div id="imageModal" class="modal">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <div class="modal-text">👇 請長按圖片儲存 👇</div>
+    <img class="modal-content" id="resultImage" alt="分析結果">
+</div>
+
+
 
 </body>
 </html>
