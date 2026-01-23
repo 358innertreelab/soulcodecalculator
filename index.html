@@ -599,7 +599,7 @@
 
         // 2. 設定專屬標題 (加入生日與歲數)
         userNameTitle.innerHTML = `
-            <div style="font-size: 1.8em; color: #9F7D5C; font-weight: 700;">🌿 ${finalName} 的生命靈魂藍圖</div>
+            <div style="font-size: 1.8em; color: #9F7D5C; font-weight: 700;">🌿 ${finalName} 的生命劇本</div>
             <div style="font-size: 0.9em; margin-top: 10px; color: #78726B; font-weight: normal; letter-spacing: 1px; font-family: 'Noto Serif JP', serif;">
                 ${bdayText} &nbsp;|&nbsp; ${ageText}
             </div>
@@ -633,7 +633,7 @@
                 // 6. 下載圖片
                 const image = canvas.toDataURL("image/png");
                 const link = document.createElement('a');
-                link.download = `生命密碼分析_${finalName}.png`;
+                link.download = `${finalName}的生命劇本.png`;
                 link.href = image;
                 link.click();
             }).catch(err => {
