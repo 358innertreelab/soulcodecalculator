@@ -249,9 +249,9 @@
         @media (max-width: 768px) {
             body { padding: 10px; }
             .container { padding: 30px 20px; }
-            h1 { font-size: 1.6em; }
+            h1 { font-size: 1.5em; }
             .input-group { flex-direction: column; gap: 20px; padding: 30px 20px; }
-            .input-item, input, button { width: 95%; max-width: 100%; }
+            .input-item, input, button { width: 90%; max-width: 100%; }
             .top-section { flex-direction: column; gap: 30px; }
             .right-panel { width: 100%; }
             .dashboard { grid-template-columns: 1fr 1fr !important; gap: 15px; }
@@ -327,7 +327,7 @@
                     </div>
                     <div class="stat-card inner">
                         <span class="stat-num" id="innerCodeDisplay">?</span>
-                        <span class="stat-label">內在能量密碼</span>
+                        <span class="stat-label">內在密碼</span>
                     </div>
                     <div class="stat-card flow">
                         <span class="stat-num" id="personalYearNum">?</span>
@@ -513,7 +513,7 @@
         let mobileHtml = `
         <div class="stage-grid mobile-only">
             <div class="mobile-card">
-                <div class="mobile-card-title">第一階段 (${age_range_1})</div>
+                <div class="mobile-card-title">第一階段 (養成期) (${age_range_1})</div>
                 <div class="mobile-row">
                     <span class="mobile-label">高能</span>
                     <span class="stage-data-high">${h1}</span>
@@ -524,7 +524,7 @@
                 </div>
             </div>
             <div class="mobile-card">
-                <div class="mobile-card-title">第二階段 (${age_range_2})</div>
+                <div class="mobile-card-title">第二階段 (探索期) (${age_range_2})</div>
                 <div class="mobile-row">
                     <span class="mobile-label">高能</span>
                     <span class="stage-data-high">${h2}</span>
@@ -535,7 +535,7 @@
                 </div>
             </div>
             <div class="mobile-card">
-                <div class="mobile-card-title">第三階段 (${age_range_3})</div>
+                <div class="mobile-card-title">第三階段 (轉折期) (${age_range_3})</div>
                 <div class="mobile-row">
                     <span class="mobile-label">高能</span>
                     <span class="stage-data-high">${h3}</span>
@@ -546,7 +546,7 @@
                 </div>
             </div>
             <div class="mobile-card">
-                <div class="mobile-card-title">第四階段 (${age_range_4})</div>
+                <div class="mobile-card-title">第四階段 (整合期) (${age_range_4})</div>
                 <div class="mobile-row">
                     <span class="mobile-label">高能</span>
                     <span class="stage-data-high">${h4}</span>
