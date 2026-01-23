@@ -205,18 +205,18 @@
             display: grid; 
             grid-template-columns: repeat(3, 1fr); 
             gap: 8px; 
-            width: 280px; 
+            width: 400px; 
             background-color: var(--border-color); 
             padding: 8px; 
             border-radius: 6px; 
         }
         .grid-cell { 
             background-color: var(--card-bg); 
-            height: 85px; 
+            height: 100px; 
             display: flex; 
             align-items: center; 
             justify-content: center; 
-            font-size: 28px; 
+            font-size: 36px; 
             font-weight: 700; 
             color: #EBE9E1; 
             position: relative; 
@@ -229,7 +229,7 @@
             border: 1px solid var(--wabi-gold); 
         }
         .grid-cell .count { 
-            position: absolute; top: 5px; right: 8px; font-size: 12px; color: var(--secondary); 
+            position: absolute; top: 5px; right: 8px; font-size: 15px; color: var(--secondary); 
         }
 
         /* --- 人生四階挑戰表 --- */
@@ -254,7 +254,7 @@
             text-align: center;
             border-bottom: 1px solid var(--border-color);
             border-right: 1px solid var(--border-color);
-            font-size: 1em;
+            font-size: 1.3em;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -267,14 +267,14 @@
 
         .stage-label {
             font-weight: 700;
-            font-size: 1.1em;
+            font-size: 1.3em;
             background-color: #F4F1E8; 
             color: var(--primary);
             letter-spacing: 1px;
         }
 
-        .stage-data-high { background-color: #fff; color: var(--highlight-pos); font-weight: 700; font-size: 1.4em; font-family: "Noto Serif JP", serif;}
-        .stage-data-kung { background-color: #fff; color: var(--highlight-neg); font-weight: 700; font-size: 1.4em; font-family: "Noto Serif JP", serif;}
+        .stage-data-high { background-color: #fff; color: var(--highlight-pos); font-weight: 700; font-size: 1.6em; font-family: "Noto Serif JP", serif;}
+        .stage-data-kung { background-color: #fff; color: var(--highlight-neg); font-weight: 700; font-size: 1.6em; font-family: "Noto Serif JP", serif;}
 
         .age-range { font-size: 0.85em; opacity: 0.8; margin-top: 8px; font-weight: normal; background: rgba(0,0,0,0.1); padding: 3px 10px; border-radius: 4px; letter-spacing: 0.5px;}
 
@@ -343,7 +343,7 @@
             }
             .mobile-row:last-child { border-right: none; }
             
-            .mobile-label { font-size: 1em; color: var(--secondary); margin-bottom: 8px; font-weight: 600; }
+            .mobile-label { font-size: 1.2em; color: var(--secondary); margin-bottom: 8px; font-weight: 600; }
         }
         
         #output { display: none; }
@@ -373,10 +373,11 @@
         <div class="top-section">
             <div class="left-panel">
                 <h2 class="matrix-title">I. 核心本質</h2>
+
                 <div class="dashboard">
                     <div class="stat-card main">
                         <span class="stat-num" id="lifePathDisplay">?</span>
-                        <span class="stat-label">主要人格</span>
+                        <span class="stat-label">本命密碼</span>
                     </div>
                     <div class="stat-card talent">
                         <span class="stat-num" id="talentDisplay">?</span>
@@ -384,18 +385,18 @@
                     </div>
                     <div class="stat-card inner">
                         <span class="stat-num" id="innerCodeDisplay">?</span>
-                        <span class="stat-label">內在人格</span>
+                        <span class="stat-label">內在能量密碼</span>
                     </div>
                     <div class="stat-card flow">
                         <span class="stat-num" id="personalYearNum">?</span>
-                        <span class="stat-label">流年數</span>
+                        <span class="stat-label">能量小流年</span>
                     </div>
                 </div>
             </div>
 
             <div class="right-panel">
                 <div style="width: 100%; max-width: 300px;">
-                    <h2>II. 能量矩陣</h2>
+                    <h2>II. 本格能量與特質</h2>
                     <div class="grid-wrapper">
                         <div class="grid-container">
                             <div class="grid-cell" id="cell-1">1<span class="count"></span></div>
@@ -413,7 +414,7 @@
             </div>
         </div>
 
-        <h2>III. 人生四階</h2>
+        <h2>III. 脈絡區間能量帶</h2>
         <div id="stageOutput"></div>
 
         <button onclick="captureScreenshot()" class="btn-capture">
