@@ -270,23 +270,63 @@
         
         #output { display: none; }
         
-        /* 隱藏的圖片容器 (給 LINE 顯示用) */
-        #generated-image-container {
-            display: none;
-            margin-top: 20px;
-            text-align: center;
+        /* --- 彈出視窗樣式 (Modal) --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 9999; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.8); 
+            backdrop-filter: blur(5px);
         }
-        #generated-image-container img {
-            max-width: 100%;
-            border: 1px solid #ccc;
+
+        .modal-content {
+            margin: 5% auto;
+            display: block;
+            max-width: 90%;
+            max-height: 80%;
             border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
         }
-        .save-tip {
-            margin-top: 10px;
-            color: var(--wabi-rust);
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
             font-weight: bold;
-            font-size: 1.1em;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .modal-close:hover,
+        .modal-close:focus {
+            color: #bbb;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .modal-tip {
+            text-align: center;
+            color: #fff;
+            margin-top: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: 10px;
+            background: rgba(0,0,0,0.5);
+        }
+        
+        .modal-tip-sub {
+            text-align: center;
+            color: #ccc;
+            font-size: 0.9em;
+            margin-bottom: 20px;
         }
     </style>
 </head>
@@ -376,16 +416,18 @@
             <i class="fas fa-camera"></i> 下載分析圖卡
         </button>
         
-        <div id="generated-image-container">
-            <div class="save-tip">👇 請長按下方圖片進行儲存 👇</div>
-            <img id="result-image" src="" alt="分析圖卡">
-        </div>
-
     </div>
 
     <div class="copyright">
         &copy; <span id="curYear"></span> Amy ChiChi、358意識實驗樹. All Rights Reserved.
     </div>
+</div>
+
+<div id="imageModal" class="modal">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div class="modal-tip">請長按圖片儲存</div>
+    <div class="modal-tip-sub">(若無法儲存，請點擊右上角選擇「以預設瀏覽器開啟」)</div>
+    <img class="modal-content" id="modalImg">
 </div>
 
 <script>
@@ -432,7 +474,6 @@
         if (!dateInput) { alert("請輸入出生日期"); return; }
 
         document.getElementById('output').style.display = "block";
-        document.getElementById('generated-image-container').style.display = 'none'; // 重置圖片顯示
 
         const [yearStr, monthStr, dayStr] = dateInput.split('-');
         const year = parseInt(yearStr);
@@ -593,7 +634,7 @@
         document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // --- 截圖功能 (固定電腦版寬度 + LINE 支援) ---
+    // --- 截圖功能 (修正版：用 Modal 顯示圖片解決長按問題) ---
     function captureScreenshot() {
         const userName = document.getElementById('username').value.trim();
         const finalName = userName ? userName : "探索者";
@@ -608,8 +649,8 @@
         const userNameTitle = document.getElementById('userNameTitle');
         const summaryBar = document.getElementById('profileSummaryBar');
         const btn = document.getElementById('captureBtn');
-        const imageContainer = document.getElementById('generated-image-container');
-        const resultImg = document.getElementById('result-image');
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImg');
 
         const originalBtnText = btn.innerHTML;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 處理中...';
@@ -621,7 +662,6 @@
         mainTitle.style.display = 'none';
         mainSubtitle.style.display = 'none';
         summaryBar.style.display = 'none';
-        imageContainer.style.display = 'none'; // 隱藏之前的圖片
 
         // 2. 設定專屬標題
         userNameTitle.innerHTML = `
@@ -635,9 +675,6 @@
         // 3. 強制滾動到頂部
         window.scrollTo(0, 0);
 
-        // 4. 判斷是否為 LINE 瀏覽器
-        const isLine = navigator.userAgent.includes("Line");
-
         setTimeout(() => {
             // ★ 設定 windowWidth 為 1400，強制以電腦版寬度渲染
             html2canvas(captureElement, { 
@@ -645,7 +682,7 @@
                 backgroundColor: '#F4F1E8',
                 useCORS: true,
                 scrollY: 0,
-                windowWidth: 1400 // 強制寬度，解決手機版跑版問題
+                windowWidth: 1400 
             }).then(canvas => {
                 // 5. 復原介面
                 inputSection.style.display = 'flex';
@@ -660,16 +697,16 @@
 
                 const image = canvas.toDataURL("image/png");
 
-                // 6. 分流處理
-                if (isLine) {
-                    // 如果是 LINE，顯示圖片讓用戶長按保存
-                    resultImg.src = image;
-                    imageContainer.style.display = 'block';
-                    // 滾動到圖片位置
-                    imageContainer.scrollIntoView({ behavior: 'smooth' });
-                    alert("LINE 瀏覽器不支援直接下載，請長按下方出現的圖片進行儲存！");
+                // 6. 判斷環境，如果是行動裝置或LINE，優先顯示Modal
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                const isLine = navigator.userAgent.includes("Line");
+
+                if (isMobile || isLine) {
+                    // 顯示 Modal 讓用戶長按
+                    modalImg.src = image;
+                    modal.style.display = "block";
                 } else {
-                    // 一般瀏覽器直接下載
+                    // 電腦版直接下載
                     const link = document.createElement('a');
                     link.download = `${finalName}的生命劇本.png`;
                     link.href = image;
@@ -688,6 +725,18 @@
                 btn.disabled = false;
             });
         }, 500); 
+    }
+
+    function closeModal() {
+        document.getElementById('imageModal').style.display = "none";
+    }
+    
+    // 點擊 Modal 外部關閉
+    window.onclick = function(event) {
+        const modal = document.getElementById('imageModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
     }
 </script>
 
