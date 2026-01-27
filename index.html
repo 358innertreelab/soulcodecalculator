@@ -143,11 +143,11 @@
         .btn-capture:hover { background-color: #4E5B65; }
         .btn-capture:disabled { background-color: #ccc; cursor: not-allowed; }
 
-        /* --- 個人資訊欄 (置於頂部) --- */
+        /* 個人資訊欄 */
         .profile-summary {
             display: flex;
             align-items: center;
-            justify-content: center; /* 內容置中 */
+            justify-content: center;
             gap: 40px;
             margin-bottom: 40px;
             padding: 15px 30px;
@@ -205,24 +205,24 @@
         .stat-num { font-size: 3.2em; font-weight: 700; display: block; line-height: 1; margin-bottom: 15px; font-family: "Noto Serif JP", serif;}
         .stat-label { font-size: 1.4em; font-weight: 600; color: var(--secondary); letter-spacing: 1px; }
 
-        /* --- 九宮格 (放大版) --- */
+        /* 九宮格 */
         .grid-wrapper { display: flex; justify-content: center; width: 100%; }
         .grid-container { 
             display: grid; 
             grid-template-columns: repeat(3, 1fr); 
             gap: 10px; 
-            width: 360px; /* 寬度 */
+            width: 360px; 
             background-color: var(--border-color); 
             padding: 10px; 
             border-radius: 6px; 
         }
         .grid-cell { 
             background-color: var(--card-bg); 
-            height: 100px; /* 高度 */
+            height: 100px; 
             display: flex; 
             align-items: center; 
             justify-content: center; 
-            font-size: 36px; /* 字體 */
+            font-size: 36px; 
             font-weight: 700; 
             color: #EBE9E1; 
             border-radius: 4px; 
@@ -256,10 +256,7 @@
             .right-panel { width: 100%; }
             .dashboard { grid-template-columns: 1fr 1fr !important; gap: 15px; }
             .stat-num { font-size: 2.5em; }
-            
-            /* 手機版九宮格自動縮放 */
             .grid-container { width: 100%; max-width: 360px; margin: 0 auto; }
-
             .stage-table-container { border: 0; margin-top: 10px; }
             .stage-grid { display: flex; flex-direction: column; min-width: unset; gap: 20px; }
             .stage-header-row { display: none; }
@@ -268,11 +265,29 @@
             .mobile-row { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 10px; border-right: 1px solid var(--border-color); }
             .mobile-row:last-child { border-right: none; }
             .mobile-label { font-size: 1.3em; color: var(--secondary); margin-bottom: 8px; font-weight: 600; }
-            
             .profile-summary { flex-direction: column; gap: 15px; }
         }
         
         #output { display: none; }
+        
+        /* 隱藏的圖片容器 (給 LINE 顯示用) */
+        #generated-image-container {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+        #generated-image-container img {
+            max-width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .save-tip {
+            margin-top: 10px;
+            color: var(--wabi-rust);
+            font-weight: bold;
+            font-size: 1.1em;
+        }
     </style>
 </head>
 <body>
@@ -294,7 +309,6 @@
     </div>
 
     <div id="output">
-        
         <div class="profile-summary" id="profileSummaryBar">
             <div class="profile-item">
                 <span class="profile-label">姓名</span>
@@ -315,11 +329,10 @@
         <div class="top-section">
             <div class="left-panel">
                 <h2 class="matrix-title">I. 核心本質</h2>
-
                 <div class="dashboard">
                     <div class="stat-card main">
                         <span class="stat-num" id="lifePathDisplay">?</span>
-                        <span class="stat-label">本命密碼</span>
+                        <span class="stat-label">主要人格</span>
                     </div>
                     <div class="stat-card talent">
                         <span class="stat-num" id="talentDisplay">?</span>
@@ -327,11 +340,11 @@
                     </div>
                     <div class="stat-card inner">
                         <span class="stat-num" id="innerCodeDisplay">?</span>
-                        <span class="stat-label">內在密碼</span>
+                        <span class="stat-label">內在人格</span>
                     </div>
                     <div class="stat-card flow">
                         <span class="stat-num" id="personalYearNum">?</span>
-                        <span class="stat-label">能量小流年</span>
+                        <span class="stat-label">流年數</span>
                     </div>
                 </div>
             </div>
@@ -362,6 +375,11 @@
         <button onclick="captureScreenshot()" class="btn-capture" id="captureBtn">
             <i class="fas fa-camera"></i> 下載分析圖卡
         </button>
+        
+        <div id="generated-image-container">
+            <div class="save-tip">👇 請長按下方圖片進行儲存 👇</div>
+            <img id="result-image" src="" alt="分析圖卡">
+        </div>
 
     </div>
 
@@ -380,6 +398,15 @@
         return num;
     }
     
+    function calculateLifePathDouble(num) {
+        while (num > 9 && num !== 11 && num !== 22 && num !== 33) {
+            let temp = num.toString().split('').reduce((a, b) => parseInt(a) + parseInt(b), 0);
+            if (temp === 11 || temp === 22 || temp === 33) return temp;
+            num = temp;
+        }
+        return num;
+    }
+
     function processKung(num) {
         let reduced = reduceNumber(num);
         return reduced === 0 ? 9 : reduced;
@@ -405,6 +432,7 @@
         if (!dateInput) { alert("請輸入出生日期"); return; }
 
         document.getElementById('output').style.display = "block";
+        document.getElementById('generated-image-container').style.display = 'none'; // 重置圖片顯示
 
         const [yearStr, monthStr, dayStr] = dateInput.split('-');
         const year = parseInt(yearStr);
@@ -412,7 +440,6 @@
         const day = parseInt(dayStr);
         const fullDateStr = yearStr + monthStr + dayStr;
 
-        // ★ 填入個人資訊摘要
         document.getElementById('displayName').innerText = username ? username : "探索者";
         document.getElementById('displayBirthday').innerText = `${yearStr}/${monthStr}/${dayStr}`;
         document.getElementById('displayAge').innerText = calculateAge(dateInput) + " 歲";
@@ -458,7 +485,6 @@
             }
         }
 
-        // 計算表格
         let a = reduceNumber(month);
         let b = reduceNumber(day);
         let c = reduceNumber(year);
@@ -567,74 +593,91 @@
         document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // --- 截圖功能 (解決 LINE 下載問題：改為 Modal 顯示) ---
+    // --- 截圖功能 (固定電腦版寬度 + LINE 支援) ---
     function captureScreenshot() {
         const userName = document.getElementById('username').value.trim();
         const finalName = userName ? userName : "探索者";
+        
         const bdayText = document.getElementById('displayBirthday').innerText;
         const ageText = document.getElementById('displayAge').innerText;
-    
+
         const captureElement = document.getElementById('capture-area');
         const inputSection = document.getElementById('inputSection');
         const mainTitle = document.getElementById('mainTitle');
         const mainSubtitle = document.getElementById('mainSubtitle');
         const userNameTitle = document.getElementById('userNameTitle');
-        const summaryBar = document.getElementById('profileSummaryBar'); 
+        const summaryBar = document.getElementById('profileSummaryBar');
         const btn = document.getElementById('captureBtn');
-        
-        // ★ 新增：獲取 Modal 元素
-        const modal = document.getElementById('imageModal');
-        const resultImg = document.getElementById('resultImage');
-    
+        const imageContainer = document.getElementById('generated-image-container');
+        const resultImg = document.getElementById('result-image');
+
         const originalBtnText = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 產圖中...';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 處理中...';
         btn.disabled = true;
-    
-        // 1. 隱藏不必要的元素
+
+        // 1. 隱藏不必要元素
         inputSection.style.display = 'none';
         btn.style.display = 'none';
         mainTitle.style.display = 'none';
         mainSubtitle.style.display = 'none';
         summaryBar.style.display = 'none';
-    
-        // 2. 設定專屬標題 (加入放大字體)
+        imageContainer.style.display = 'none'; // 隱藏之前的圖片
+
+        // 2. 設定專屬標題
         userNameTitle.innerHTML = `
-            <div style="font-size: 2.4em; color: #6A2E28; font-weight: 700;">🌿 ${finalName} 的生命劇本</div>
-            <div style="font-size: 1.5em; margin-top: 15px; color: #78726B; font-weight: 700; letter-spacing: 1px; font-family: 'Noto Serif     JP', serif;">
+            <div style="font-size: 2.5em; color: #9F7D5C; font-weight: 700;">🌿 ${finalName} 的生命劇本</div>
+            <div style="font-size: 1.5em; margin-top: 15px; color: #78726B; font-weight: normal; letter-spacing: 1px; font-family: 'Noto Serif JP', serif;">
                 ${bdayText} &nbsp;|&nbsp; ${ageText}
             </div>
         `;
         userNameTitle.style.display = 'block';
-    
+
         // 3. 強制滾動到頂部
         window.scrollTo(0, 0);
-    
-        // 4. 延遲執行
+
+        // 4. 判斷是否為 LINE 瀏覽器
+        const isLine = navigator.userAgent.includes("Line");
+
         setTimeout(() => {
+            // ★ 設定 windowWidth 為 1400，強制以電腦版寬度渲染
             html2canvas(captureElement, { 
                 scale: 2, 
                 backgroundColor: '#F4F1E8',
                 useCORS: true,
-                scrollY: 0 
+                scrollY: 0,
+                windowWidth: 1400 // 強制寬度，解決手機版跑版問題
             }).then(canvas => {
-                // 5. 恢復介面
+                // 5. 復原介面
                 inputSection.style.display = 'flex';
                 btn.style.display = 'flex';
                 mainTitle.style.display = 'block';
                 mainSubtitle.style.display = 'block';
                 summaryBar.style.display = 'flex';
                 userNameTitle.style.display = 'none';
+                
                 btn.innerHTML = originalBtnText;
                 btn.disabled = false;
-    
-                // ★★★ 關鍵修改：不直接下載，而是顯示在 Modal 中 ★★★
-                const imgData = canvas.toDataURL("image/png");
-                resultImg.src = imgData; // 將圖片放入 img 標籤
-                modal.style.display = "flex"; // 顯示彈窗
-    
+
+                const image = canvas.toDataURL("image/png");
+
+                // 6. 分流處理
+                if (isLine) {
+                    // 如果是 LINE，顯示圖片讓用戶長按保存
+                    resultImg.src = image;
+                    imageContainer.style.display = 'block';
+                    // 滾動到圖片位置
+                    imageContainer.scrollIntoView({ behavior: 'smooth' });
+                    alert("LINE 瀏覽器不支援直接下載，請長按下方出現的圖片進行儲存！");
+                } else {
+                    // 一般瀏覽器直接下載
+                    const link = document.createElement('a');
+                    link.download = `${finalName}的生命劇本.png`;
+                    link.href = image;
+                    link.click();
+                }
             }).catch(err => {
                 alert("截圖發生錯誤：" + err);
-                // 發生錯誤也要恢復介面
+                // 錯誤復原
                 inputSection.style.display = 'flex';
                 btn.style.display = 'flex';
                 mainTitle.style.display = 'block';
@@ -646,20 +689,7 @@
             });
         }, 500); 
     }
-    
-    // ★★★ 新增：關閉 Modal 的功能 ★★★
-    function closeModal() {
-        document.getElementById('imageModal').style.display = "none";
-    }
-    
-    // 點擊 Modal 背景也可以關閉
-    window.onclick = function(event) {
-        const modal = document.getElementById('imageModal');
-        if (event.target == modal) {
-            modal.style.display = "none";
-        }
-    }
-    </script>
+</script>
 
 <style>
 .mobile-view { display: none; }
@@ -668,63 +698,7 @@
     .mobile-view { display: block; }
     .desktop-view { display: none; }
 }
-
-/* ★★★ 新增：LINE/手機版圖片預覽 Modal 樣式 ★★★ */
-.modal {
-    display: none; /* 預設隱藏 */
-    position: fixed;
-    z-index: 9999;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    overflow: auto;
-    background-color: rgba(62, 58, 57, 0.9); /* 深色半透明背景 */
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    padding: 20px;
-    box-sizing: border-box;
-}
-
-.modal-content {
-    background-color: transparent;
-    margin: auto;
-    display: block;
-    width: 100%;
-    max-width: 600px;
-    border-radius: 8px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.5);
-}
-
-.modal-text {
-    color: #F4F1E8;
-    font-size: 1.1em;
-    margin-bottom: 15px;
-    text-align: center;
-    font-weight: 600;
-    letter-spacing: 1px;
-}
-
-.close-btn {
-    position: absolute;
-    top: 15px;
-    right: 20px;
-    color: #F4F1E8;
-    font-size: 30px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s;
-}
 </style>
-
-<div id="imageModal" class="modal">
-    <span class="close-btn" onclick="closeModal()">&times;</span>
-    <div class="modal-text">👇 請長按圖片儲存 👇</div>
-    <img class="modal-content" id="resultImage" alt="分析結果">
-</div>
-
-
 
 </body>
 </html>
