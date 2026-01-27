@@ -180,28 +180,25 @@
         .left-panel { flex: 1; }
         .right-panel { flex: 1; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; }
 
-        /* 儀表板卡片 - 修正版 */
-        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 0; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
         
+        /* 儀表板卡片 - 使用 border-top 修正版 */
         .stat-card { 
             background: var(--card-bg); 
             color: var(--primary); 
             padding: 25px 20px; 
             border-radius: 6px; 
             text-align: center; 
-            
-            /* ★ 修改重點：直接用 border-top 做色條，穩固不會斷 */
             border: 1px solid var(--border-color);
-            border-top-width: 6px; /* 上方邊框加粗 */
+            border-top-width: 6px; /* 使用 border-top 替代 ::after */
             border-top-style: solid;
-            
             box-shadow: none;
             transition: 0.3s;
         }
-
-        .stat-card:hover { transform: translateY(-3px); border-color: var(--secondary); }
         
-        /* ★ 修改重點：直接指定上邊框顏色 */
+        .stat-card:hover { transform: translateY(-3px); border-color: var(--secondary); border-top-width: 6px; } /* hover 時保持 top border */
+        
+        /* 直接指定 border-top-color */
         .stat-card.main { border-top-color: var(--wabi-indigo); } 
         .stat-card.main .stat-num { color: var(--wabi-indigo); }
         
@@ -213,8 +210,6 @@
 
         .stat-card.flow { border-top-color: var(--wabi-rust); } 
         .stat-card.flow .stat-num { color: var(--wabi-rust); }
-
-        /* 注意：原本的 .stat-card::after 那段 CSS 請直接刪除，不再需要了 */
 
         .stat-num { font-size: 3.2em; font-weight: 700; display: block; line-height: 1; margin-bottom: 15px; font-family: "Noto Serif JP", serif;}
         .stat-label { font-size: 1.4em; font-weight: 600; color: var(--secondary); letter-spacing: 1px; }
@@ -284,6 +279,57 @@
         
         #output { display: none; }
         
+        /* --- 彈出視窗樣式 (Modal) --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 9999; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.85); 
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            margin: 5% auto;
+            display: block;
+            max-width: 95%;
+            max-height: 85%;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 25px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+            z-index: 10000;
+        }
+
+        .modal-tip {
+            text-align: center;
+            color: #fff;
+            margin-top: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: 5px;
+        }
+        
+        .modal-tip-sub {
+            text-align: center;
+            color: #ccc;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
@@ -371,12 +417,19 @@
         <button onclick="captureScreenshot()" class="btn-capture" id="captureBtn">
             <i class="fas fa-camera"></i> 下載分析圖卡
         </button>
-
+        
     </div>
 
     <div class="copyright">
         &copy; <span id="curYear"></span> Amy ChiChi、358意識實驗樹. All Rights Reserved.
     </div>
+</div>
+
+<div id="imageModal" class="modal">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div class="modal-tip">請長按圖片儲存</div>
+    <div class="modal-tip-sub">(若無法儲存，請點擊右上角選擇「以預設瀏覽器開啟」)</div>
+    <img class="modal-content" id="modalImg">
 </div>
 
 <script>
@@ -423,7 +476,6 @@
         if (!dateInput) { alert("請輸入出生日期"); return; }
 
         document.getElementById('output').style.display = "block";
-        document.getElementById('generated-image-container').style.display = 'none'; // 重置圖片顯示
 
         const [yearStr, monthStr, dayStr] = dateInput.split('-');
         const year = parseInt(yearStr);
@@ -584,7 +636,7 @@
         document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // --- 截圖功能 (固定電腦版寬度 + LINE 支援) ---
+    // --- 截圖功能 (修正版：用 Modal 顯示圖片解決長按問題) ---
     function captureScreenshot() {
         const userName = document.getElementById('username').value.trim();
         const finalName = userName ? userName : "探索者";
@@ -599,8 +651,8 @@
         const userNameTitle = document.getElementById('userNameTitle');
         const summaryBar = document.getElementById('profileSummaryBar');
         const btn = document.getElementById('captureBtn');
-        const imageContainer = document.getElementById('generated-image-container');
-        const resultImg = document.getElementById('result-image');
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImg');
 
         const originalBtnText = btn.innerHTML;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 處理中...';
@@ -612,7 +664,6 @@
         mainTitle.style.display = 'none';
         mainSubtitle.style.display = 'none';
         summaryBar.style.display = 'none';
-        imageContainer.style.display = 'none'; // 隱藏之前的圖片
 
         // 2. 設定專屬標題
         userNameTitle.innerHTML = `
@@ -626,9 +677,6 @@
         // 3. 強制滾動到頂部
         window.scrollTo(0, 0);
 
-        // 4. 判斷是否為 LINE 瀏覽器
-        const isLine = navigator.userAgent.includes("Line");
-
         setTimeout(() => {
             // ★ 設定 windowWidth 為 1400，強制以電腦版寬度渲染
             html2canvas(captureElement, { 
@@ -636,7 +684,7 @@
                 backgroundColor: '#F4F1E8',
                 useCORS: true,
                 scrollY: 0,
-                windowWidth: 1400 // 強制寬度，解決手機版跑版問題
+                windowWidth: 1400 
             }).then(canvas => {
                 // 5. 復原介面
                 inputSection.style.display = 'flex';
@@ -651,16 +699,16 @@
 
                 const image = canvas.toDataURL("image/png");
 
-                // 6. 分流處理
-                if (isLine) {
-                    // 如果是 LINE，顯示圖片讓用戶長按保存
-                    resultImg.src = image;
-                    imageContainer.style.display = 'block';
-                    // 滾動到圖片位置
-                    imageContainer.scrollIntoView({ behavior: 'smooth' });
-                    alert("LINE 瀏覽器不支援直接下載，請使用預設瀏覽器開啟後下載！");
+                // 6. 判斷環境，如果是行動裝置或LINE，優先顯示Modal
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                const isLine = navigator.userAgent.includes("Line");
+
+                if (isMobile || isLine) {
+                    // 顯示 Modal 讓用戶長按
+                    modalImg.src = image;
+                    modal.style.display = "block";
                 } else {
-                    // 一般瀏覽器直接下載
+                    // 電腦版直接下載
                     const link = document.createElement('a');
                     link.download = `${finalName}的生命劇本.png`;
                     link.href = image;
@@ -679,6 +727,18 @@
                 btn.disabled = false;
             });
         }, 500); 
+    }
+
+    function closeModal() {
+        document.getElementById('imageModal').style.display = "none";
+    }
+    
+    // 點擊 Modal 外部關閉
+    window.onclick = function(event) {
+        const modal = document.getElementById('imageModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
     }
 </script>
 
