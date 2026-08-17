@@ -6,11 +6,9 @@
     <title>生命密碼計算器</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Shippori+Mincho+B1:wght@500;700&display=swap" rel="stylesheet">
-
     <style>
         /* --- 視覺風格定義：日式侘寂風 (Wabi-Sabi) --- */
         :root { 
@@ -214,8 +212,9 @@
         .stat-card.flow { border-top-color: var(--wabi-rust); } 
         .stat-card.flow .stat-num { color: var(--wabi-rust); }
 
-        .stat-num { font-size: 3.2em; font-weight: 700; display: block; line-height: 1; margin-bottom: 15px; font-family: "Noto Serif JP", serif;}
-        .stat-label { font-size: 1.4em; font-weight: 600; color: var(--secondary); letter-spacing: 1px; }
+        /* 修改了字級與加入了折行設計，確保長串數字排版正常 */
+        .stat-num { font-size: 2.4em; font-weight: 700; display: block; line-height: 1.1; margin-bottom: 15px; font-family: "Noto Serif JP", serif; letter-spacing: -1px; word-wrap: break-word; }
+        .stat-label { font-size: 1.3em; font-weight: 600; color: var(--secondary); letter-spacing: 1px; }
 
         /* 九宮格 */
         .grid-wrapper { display: flex; justify-content: center; width: 100%; }
@@ -256,7 +255,6 @@
             font-weight: 600; 
             transition: 0.3s;
             position: relative;
-            /* ★★★ 修改重點：上方內距加大，把文字往下推 */
             padding-top: 50px; 
         }
 
@@ -269,10 +267,8 @@
             100% { box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0); }
         }
 
-        /* ★★★ 標籤樣式 (位置調整) ★★★ */
         .status-badge {
             position: absolute;
-            /* ★★★ 修改重點：位置往上拉高，不要壓到字 */
             top: 4px; 
             right: 4px;
             background: rgba(0,0,0,0.25);
@@ -287,7 +283,6 @@
 
         .trans-badge {
             position: absolute;
-            /* ★★★ 修改重點：位置往上拉高 */
             top: 4px;
             left: 4px;
             background: rgba(255,255,255,0.25);
@@ -318,18 +313,16 @@
             .top-section { flex-direction: column; gap: 30px; }
             .right-panel { width: 100%; }
             .dashboard { grid-template-columns: 1fr 1fr !important; gap: 15px; }
-            .stat-num { font-size: 2.5em; }
+            .stat-num { font-size: 2.0em; }
             .grid-container { width: 100%; max-width: 360px; margin: 0 auto; }
             .stage-table-container { border: 0; margin-top: 10px; }
             .stage-grid { display: flex; flex-direction: column; min-width: unset; gap: 20px; }
             .stage-header-row { display: none; }
             .mobile-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; }
-            /* 手機版標題 - 加大上方空間 */
             .mobile-card-title { 
                 grid-column: 1 / -1; 
                 background: var(--wabi-indigo); 
                 color: var(--bg); 
-                /* ★★★ 修改重點：上方內距從 15px 改為 45px，大幅增加空間 */
                 padding: 45px 12px 15px 12px; 
                 text-align: center; 
                 font-weight: 600; 
@@ -340,8 +333,8 @@
             .mobile-label { font-size: 1.3em; color: var(--secondary); margin-bottom: 8px; font-weight: 600; }
             .profile-summary { flex-direction: column; gap: 15px; }
         }
-
-                /* 強制電腦版樣式 */
+        
+        /* 強制電腦版樣式 */
         body.force-desktop { width: 1280px !important; max-width: none !important; }
         body.force-desktop .container { width: 1200px !important; max-width: 1200px !important; padding: 60px 50px !important; margin: 0 auto; }
         body.force-desktop .top-section { flex-direction: row !important; gap: 50px !important; }
@@ -351,7 +344,6 @@
         body.force-desktop .mobile-view { display: none !important; }
         body.force-desktop .desktop-view { display: block !important; }
         body.force-desktop h1 { font-size: 2.4em !important; }
-
         
         #output { display: none; }
         .mobile-view { display: none; }
@@ -361,6 +353,7 @@
             .mobile-view { display: block; }
             .desktop-view { display: none; }
         }
+        
         /* --- 彈出視窗樣式 (Modal) --- */
         .modal {
             display: none; 
@@ -498,8 +491,7 @@
 
         <button onclick="captureScreenshot()" class="btn-capture" id="captureBtn">
             <i class="fas fa-camera"></i> 下載分析圖卡
-        </button>
-        
+        </button>    
     </div>
 
     <div class="copyright">
@@ -552,12 +544,23 @@
         return { years, months };
     }
 
+    // 取得連續相加的陣列 (為了顯示 如 29 -> 11 -> 2 的推演過程)
+    function getReductionSequence(num) {
+        let seq = [num];
+        let current = num;
+        while (current > 9) {
+            current = current.toString().split('').reduce((a, b) => parseInt(a) + parseInt(b), 0);
+            seq.push(current);
+        }
+        return seq;
+    }
+
     function analyze() {
         const dateInput = document.getElementById('birthdate').value;
         const username = document.getElementById('username').value.trim();
         const targetYear = new Date().getFullYear(); 
-        const today = new Date(); 
-    
+        const today = new Date();     
+        
         if (!dateInput) { alert("請輸入出生日期"); return; }
 
         document.getElementById('output').style.display = "block";
@@ -574,20 +577,35 @@
         document.getElementById('displayBirthday').innerText = `${yearStr}/${monthStr}/${dayStr}`;
         document.getElementById('displayAge').innerText = `${ageObj.years} 歲 ${ageObj.months} 個月`;
 
+        // 計算總和與序列
         let totalSum = 0;
         for (let char of fullDateStr) totalSum += parseInt(char);
-        const talentNum = totalSum;
-        const lifePath = reduceNumber(talentNum); 
-        const innerCode = reduceNumber(day); 
         
-        const targetYearSum = reduceNumber(targetYear);
+        // 取得本命密碼與意識特質的序列推演
+        const talentSeq = getReductionSequence(totalSum);
+        const lifePath = talentSeq[talentSeq.length - 1];
+        // 意識特質: 如果序列長度大於1，則顯示前面所有相加過程，最後一個(本命)不顯示在意識特質裡
+        const talentNumStr = talentSeq.length > 1 ? talentSeq.slice(0, -1).join('/') : talentSeq[0].toString();
+
+        // 取得內在密碼的序列推演 (顯示所有的數字包括最終個位數)
+        const innerCodeSeq = getReductionSequence(day);
+        const innerCodeStr = innerCodeSeq.join('/');
+        
+        const currentYearBirthday = new Date(targetYear, month - 1, day);
+        let calcYear = targetYear;
+        // 如果今天的日期小於今年的生日，代表還沒過生日，流年要用「去年」算
+        if (today < currentYearBirthday) {
+            calcYear = targetYear - 1;
+        }
+
+        const calcYearSum = reduceNumber(calcYear);
         const monthSum = reduceNumber(month);
         const daySum = reduceNumber(day);
-        const py = reduceNumber(targetYearSum + monthSum + daySum);
+        const py = reduceNumber(calcYearSum + monthSum + daySum);
 
         document.getElementById('lifePathDisplay').innerText = lifePath;
-        document.getElementById('talentDisplay').innerText = talentNum;
-        document.getElementById('innerCodeDisplay').innerText = innerCode;
+        document.getElementById('talentDisplay').innerText = talentNumStr;
+        document.getElementById('innerCodeDisplay').innerText = innerCodeStr;
         document.getElementById('personalYearNum').innerText = py;
         
         let counts = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0};
@@ -682,10 +700,10 @@
             return "";
         }
 
-        function getTransIcon(stageIdx) {
-             if (isTransitioning && stageIdx === currentStageIdx + 1) {
-                 return '<span class="trans-badge"><i class="fas fa-angle-double-right"></i>邁入階段</span>';
-             }
+        function getTransIcon(stageIdx) { 
+             if (isTransitioning && stageIdx === currentStageIdx + 1) { 
+                 return '<span class="trans-badge"><i class="fas fa-angle-double-right"></i>邁入階段</span>'; 
+             } 
              return "";
         }
 
@@ -849,7 +867,7 @@
                 windowWidth: 1280,
                 width: 1280
             }).then(canvas => {
-                document.body.classList.remove('force-desktop'); 
+                document.body.classList.remove('force-desktop');
                 
                 inputSection.style.display = 'flex';
                 btn.style.display = 'flex';
@@ -880,6 +898,10 @@
             });
         }, 800); 
     }
+    
+    function closeModal() {
+        document.getElementById('imageModal').style.display = "none";
+    }
 </script>
 
 <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
@@ -900,6 +922,5 @@
     .desktop-view { display: none; }
 }
 </style>
-
 </body>
 </html>
