@@ -30,7 +30,80 @@
             --stage-default-bg: #b5556b; 
             --stage-current-bg: #D98E28; /* 當下階段 */
             --stage-next-bg: #B4A488;    /* 跨階預備 */
+
+            /* 主題延伸變數 */
+            --accent-hover: #6A7F60;
+            --indigo-hover: #4E5B65;
+            --soft-bg: #F9F8F4;
+            --soft-bg2: #F9F8F6;
+            --cell-active-bg: #F2F0EB;
+            --cell-dim: #EBE9E1;
+            --gold-text: #9C8A6E;
         }
+
+        /* --- 可選主題 (同為低彩度侘寂色系) --- */
+        /* 藍：藍鼠・紺 */
+        body[data-theme="blue"] {
+            --primary: #34393E; --secondary: #6E777E; --bg: #EDF0F1; --card-bg: #FCFDFD; --border-color: #D6DDE0;
+            --wabi-moss: #5D7C8F; --accent-hover: #4B6879; --wabi-indigo: #3E5468; --indigo-hover: #2F4253;
+            --wabi-rust: #8A6E58; --wabi-gold: #A6B5BF; --gold-text: #6F8796;
+            --highlight-pos: #4E6F84; --highlight-neg: #A85648;
+            --stage-current-bg: #C29455; --stage-next-bg: #A6B5BF;
+            --soft-bg: #F3F6F7; --soft-bg2: #F2F5F6; --cell-active-bg: #E9EEF1; --cell-dim: #E3E8EA;
+        }
+        /* 黃：芥子・山吹 */
+        body[data-theme="yellow"] {
+            --primary: #3D3A30; --secondary: #7A7360; --bg: #F5F1E1; --card-bg: #FFFDF5; --border-color: #E5DDC3;
+            --wabi-moss: #B4933E; --accent-hover: #9C7E30; --wabi-indigo: #6B5E3C; --indigo-hover: #574C2F;
+            --wabi-rust: #A0743A; --wabi-gold: #CDB878; --gold-text: #A28C48;
+            --highlight-pos: #7E7A3A; --highlight-neg: #A85648;
+            --stage-current-bg: #B06A45; --stage-next-bg: #CDB878;
+            --soft-bg: #FAF6E9; --soft-bg2: #F9F5E8; --cell-active-bg: #F4EDD6; --cell-dim: #EDE7D2;
+        }
+        /* 橘：柿・洗朱 */
+        body[data-theme="orange"] {
+            --primary: #3E3632; --secondary: #7D6F66; --bg: #F5EEE6; --card-bg: #FFFBF7; --border-color: #E7D9CC;
+            --wabi-moss: #C27A4E; --accent-hover: #AA6740; --wabi-indigo: #7A4F3B; --indigo-hover: #633F2E;
+            --wabi-rust: #B0603A; --wabi-gold: #D3AE89; --gold-text: #A8805C;
+            --highlight-pos: #8C6A3E; --highlight-neg: #A84A40;
+            --stage-current-bg: #6F8A78; --stage-next-bg: #D3AE89;
+            --soft-bg: #FAF4EE; --soft-bg2: #F9F3EC; --cell-active-bg: #F4E9DE; --cell-dim: #EEE4DA;
+        }
+        /* 紫：藤・葡萄鼠 */
+        body[data-theme="purple"] {
+            --primary: #3A3540; --secondary: #766E7D; --bg: #F1EEF2; --card-bg: #FDFCFD; --border-color: #DED7E1;
+            --wabi-moss: #8A7A9C; --accent-hover: #75668A; --wabi-indigo: #5A4C6B; --indigo-hover: #473A57;
+            --wabi-rust: #9A6A82; --wabi-gold: #BBAAC6; --gold-text: #8E7C9C;
+            --highlight-pos: #6B5E86; --highlight-neg: #A55060;
+            --stage-current-bg: #C08A5C; --stage-next-bg: #BBAAC6;
+            --soft-bg: #F7F5F8; --soft-bg2: #F6F4F7; --cell-active-bg: #EEE9F1; --cell-dim: #E7E2EA;
+        }
+        /* 咖啡：焦茶・胡桃 */
+        body[data-theme="brown"] {
+            --primary: #3B322C; --secondary: #7A6C61; --bg: #F2ECE4; --card-bg: #FEFBF7; --border-color: #E1D6C9;
+            --wabi-moss: #8B6A4F; --accent-hover: #765841; --wabi-indigo: #5B4636; --indigo-hover: #493829;
+            --wabi-rust: #A0704A; --wabi-gold: #BFA283; --gold-text: #957A5C;
+            --highlight-pos: #6E7A55; --highlight-neg: #A0503E;
+            --stage-current-bg: #7F8C6D; --stage-next-bg: #BFA283;
+            --soft-bg: #F8F3EC; --soft-bg2: #F7F2EB; --cell-active-bg: #F0E8DE; --cell-dim: #E9E1D7;
+        }
+
+        body, .container, .stat-card, .grid-cell, .stage-cell, button, input { transition: background-color 0.4s, color 0.4s, border-color 0.4s; }
+
+        /* 主題選擇器 */
+        .theme-picker { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; flex-basis: 100%; width: 100%; margin: 0; padding-top: 25px; border-top: 1px dashed var(--border-color); }
+        .theme-picker-label { color: var(--secondary); font-size: 0.95em; font-weight: 600; margin-right: 4px; }
+        .theme-swatch {
+            width: auto !important; max-width: none; height: auto; padding: 0; background: none !important; border: none; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.8em; color: var(--secondary); letter-spacing: 0;
+        }
+        .theme-swatch:hover { transform: translateY(-2px); }
+        .theme-swatch .dot {
+            width: 30px; height: 30px; border-radius: 50%; display: block;
+            border: 2px solid var(--card-bg); box-shadow: 0 0 0 1px var(--border-color); transition: box-shadow 0.3s;
+        }
+        .theme-swatch.active .dot { box-shadow: 0 0 0 2px var(--primary); }
+        .theme-swatch.active { color: var(--primary); font-weight: 700; }
 
         body { 
             font-family: "Shippori Mincho B1", "Noto Serif JP", "Microsoft JhengHei", serif; 
@@ -85,7 +158,7 @@
 
         /* 輸入區 */
         .input-group { 
-            background: #F9F8F4; 
+            background: var(--soft-bg); 
             padding: 40px; 
             border-radius: 8px; 
             text-align: center; 
@@ -130,7 +203,7 @@
             font-family: inherit;
         }
         button:hover { 
-            background-color: #6A7F60; 
+            background-color: var(--accent-hover); 
             transform: translateY(-2px); 
         }
         
@@ -144,7 +217,7 @@
             margin-left: auto;
             margin-right: auto;
         }
-        .btn-capture:hover { background-color: #4E5B65; }
+        .btn-capture:hover { background-color: var(--indigo-hover); }
         .btn-capture:disabled { background-color: #ccc; cursor: not-allowed; }
 
         /* 個人資訊欄 */
@@ -155,7 +228,7 @@
             gap: 40px;
             margin-bottom: 40px;
             padding: 15px 30px;
-            background-color: #F9F8F6;
+            background-color: var(--soft-bg2);
             border-radius: 6px;
             border: 1px solid var(--border-color);
         }
@@ -207,7 +280,7 @@
         .stat-card.talent .stat-num { color: var(--wabi-moss); }
 
         .stat-card.inner { border-top-color: var(--wabi-gold); } 
-        .stat-card.inner .stat-num { color: #9C8A6E; }
+        .stat-card.inner .stat-num { color: var(--gold-text); }
 
         .stat-card.flow { border-top-color: var(--wabi-rust); } 
         .stat-card.flow .stat-num { color: var(--wabi-rust); }
@@ -235,12 +308,12 @@
             justify-content: center; 
             font-size: 36px; 
             font-weight: 700; 
-            color: #EBE9E1; 
+            color: var(--cell-dim); 
             border-radius: 4px; 
             font-family: "Noto Serif JP", serif;
             position: relative;
         }
-        .grid-cell.active { color: var(--primary); background-color: #F2F0EB; border: 1px solid var(--wabi-gold); }
+        .grid-cell.active { color: var(--primary); background-color: var(--cell-active-bg); border: 1px solid var(--wabi-gold); }
         .grid-cell .count { position: absolute; top: 5px; right: 8px; font-size: 16px; color: var(--secondary); }
 
         /* 表格樣式 */
@@ -296,7 +369,7 @@
             gap: 4px;
         }
 
-        .stage-label { font-weight: 700; font-size: 1.4em; background-color: #F4F1E8; color: var(--primary); }
+        .stage-label { font-weight: 700; font-size: 1.4em; background-color: var(--bg); color: var(--primary); }
         .stage-data-high { background-color: #fff; color: var(--highlight-pos); font-weight: 700; font-size: 1.8em; font-family: "Noto Serif JP", serif;}
         .stage-data-kung { background-color: #fff; color: var(--highlight-neg); font-weight: 700; font-size: 1.8em; font-family: "Noto Serif JP", serif;}
         .age-range { font-size: 0.9em; opacity: 0.8; margin-top: 8px; font-weight: normal; background: rgba(0,0,0,0.1); padding: 3px 10px; border-radius: 4px; letter-spacing: 0.5px;}
@@ -332,6 +405,9 @@
             .mobile-row:last-child { border-right: none; }
             .mobile-label { font-size: 1.3em; color: var(--secondary); margin-bottom: 8px; font-weight: 600; }
             .profile-summary { flex-direction: column; gap: 15px; }
+            .theme-picker { gap: 10px; padding-top: 20px; }
+            .theme-picker-label { width: 100%; text-align: center; margin: 0; }
+            .theme-swatch .dot { width: 28px; height: 28px; }
         }
         
         /* 強制電腦版樣式 */
@@ -412,6 +488,7 @@
 <div class="container" id="capture-area">
     <h1 id="mainTitle">🌱 生命密碼・靈魂藍圖</h1>
     <div class="subtitle" id="mainSubtitle">探索內在的本質與流動</div>
+
     
     <div class="input-group" id="inputSection">
         <div class="input-item">
@@ -423,6 +500,15 @@
             <input type="date" id="birthdate">
         </div>
         <button onclick="analyze()">開始探索</button>
+        <div class="theme-picker" id="themePicker">
+            <span class="theme-picker-label">版面色調</span>
+            <button type="button" class="theme-swatch" data-theme="moss" onclick="setTheme('moss')" title="苔綠" aria-label="苔綠"><span class="dot" style="background:#7F8C6D;"></span></button>
+            <button type="button" class="theme-swatch" data-theme="blue" onclick="setTheme('blue')" title="藍" aria-label="藍"><span class="dot" style="background:#3E5468;"></span></button>
+            <button type="button" class="theme-swatch" data-theme="yellow" onclick="setTheme('yellow')" title="黃" aria-label="黃"><span class="dot" style="background:#B4933E;"></span></button>
+            <button type="button" class="theme-swatch" data-theme="orange" onclick="setTheme('orange')" title="橘" aria-label="橘"><span class="dot" style="background:#C27A4E;"></span></button>
+            <button type="button" class="theme-swatch" data-theme="purple" onclick="setTheme('purple')" title="紫" aria-label="紫"><span class="dot" style="background:#7A6A8E;"></span></button>
+            <button type="button" class="theme-swatch" data-theme="brown" onclick="setTheme('brown')" title="咖啡" aria-label="咖啡"><span class="dot" style="background:#6E523E;"></span></button>
+        </div>
     </div>
 
     <div id="output">
@@ -508,6 +594,19 @@
 
 <script>
     document.getElementById('curYear').innerText = new Date().getFullYear();
+
+    // --- 主題切換 ---
+    function setTheme(name) {
+        if (name === 'moss') document.body.removeAttribute('data-theme');
+        else document.body.setAttribute('data-theme', name);
+        document.querySelectorAll('.theme-swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === name));
+        try { localStorage.setItem('lifeCodeTheme', name); } catch (e) {}
+    }
+    (function () {
+        let saved = 'moss';
+        try { saved = localStorage.getItem('lifeCodeTheme') || 'moss'; } catch (e) {}
+        setTheme(saved);
+    })();
 
     function reduceNumber(num) {
         while (num > 9) {
@@ -757,7 +856,7 @@
                     <span class="mobile-label">高能</span>
                     <span class="stage-data-high">${h1}</span>
                 </div>
-                <div class="mobile-row" style="background:#F9F8F6;">
+                <div class="mobile-row" style="background:var(--soft-bg2);">
                     <span class="mobile-label">功課</span>
                     <span class="stage-data-kung">${k1}</span>
                 </div>
@@ -771,7 +870,7 @@
                     <span class="mobile-label">高能</span>
                     <span class="stage-data-high">${h2}</span>
                 </div>
-                <div class="mobile-row" style="background:#F9F8F6;">
+                <div class="mobile-row" style="background:var(--soft-bg2);">
                     <span class="mobile-label">功課</span>
                     <span class="stage-data-kung">${k2}</span>
                 </div>
@@ -785,7 +884,7 @@
                     <span class="mobile-label">高能</span>
                     <span class="stage-data-high">${h3}</span>
                 </div>
-                <div class="mobile-row" style="background:#F9F8F6;">
+                <div class="mobile-row" style="background:var(--soft-bg2);">
                     <span class="mobile-label">功課</span>
                     <span class="stage-data-kung">${k3}</span>
                 </div>
@@ -799,7 +898,7 @@
                     <span class="mobile-label">高能</span>
                     <span class="stage-data-high">${h4}</span>
                 </div>
-                <div class="mobile-row" style="background:#F9F8F6;">
+                <div class="mobile-row" style="background:var(--soft-bg2);">
                     <span class="mobile-label">功課</span>
                     <span class="stage-data-kung">${k4}</span>
                 </div>
@@ -830,6 +929,7 @@
         const userNameTitle = document.getElementById('userNameTitle');
         const summaryBar = document.getElementById('profileSummaryBar');
         const btn = document.getElementById('captureBtn');
+        const themePicker = document.getElementById('themePicker');
         const modal = document.getElementById('imageModal');
         const modalImg = document.getElementById('modalImg');
 
@@ -845,11 +945,12 @@
         mainTitle.style.display = 'none';
         mainSubtitle.style.display = 'none';
         summaryBar.style.display = 'none';
+        themePicker.style.display = 'none';
 
         // 2. 設定專屬標題
         userNameTitle.innerHTML = `
-            <div style="font-size: 2.5em; color: #9F7D5C; font-weight: 700;">🌿 ${finalName} 的生命劇本</div>
-            <div style="font-size: 1.5em; margin-top: 15px; color: #78726B; font-weight: normal; letter-spacing: 1px; font-family: 'Noto Serif JP', serif;">
+            <div style="font-size: 2.5em; color: var(--wabi-rust); font-weight: 700;">🌿 ${finalName} 的生命劇本</div>
+            <div style="font-size: 1.5em; margin-top: 15px; color: var(--secondary); font-weight: normal; letter-spacing: 1px; font-family: 'Noto Serif JP', serif;">
                 ${bdayText} &nbsp;|&nbsp; ${ageText}
             </div>
         `;
@@ -861,7 +962,7 @@
          setTimeout(() => {
             html2canvas(captureElement, { 
                 scale: 2, 
-                backgroundColor: '#F4F1E8',
+                backgroundColor: getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#F4F1E8',
                 useCORS: true,
                 scrollY: 0,
                 windowWidth: 1280,
@@ -874,6 +975,7 @@
                 mainTitle.style.display = 'block';
                 mainSubtitle.style.display = 'block';
                 summaryBar.style.display = 'flex';
+                themePicker.style.display = 'flex';
                 userNameTitle.style.display = 'none';
                 
                 btn.innerHTML = originalBtnText;
@@ -892,6 +994,7 @@
                 mainTitle.style.display = 'block';
                 mainSubtitle.style.display = 'block';
                 summaryBar.style.display = 'flex';
+                themePicker.style.display = 'flex';
                 userNameTitle.style.display = 'none';
                 btn.innerHTML = originalBtnText;
                 btn.disabled = false;
